@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 glass rounded-2xl p-6">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <h2 class="text-xl font-extrabold">Detyrat e mia</h2>
+      <form method="get" action="/tasks" class="flex gap-2">
+        <input type="text" name="q" value="{{ q }}" placeholder="Kërko..." class="rounded-xl bg-white/10 border border-white/20 px-3 py-2">
+        <select name="status" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2">
+          <option value="">Status</option>
+          {% for s in ['To Do','In Progress','Done'] %}<option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+        <select name="priority" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2">
+          <option value="">Prioritet</option>
+          {% for p in ['Low','Normal','High'] %}<option value="{{ p }}" {% if priority==p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+        </select>
+        <select name="due" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2">
+          <option value="">Afati</option>
+          <option value="overdue" {% if due=='overdue' %}selected{% endif %}>Vonesa</option>
+          <option value="today" {% if due=='today' %}selected{% endif %}>Sot</option>
+          <option value="upcoming" {% if due=='upcoming' %}selected{% endif %}>Në vijim</option>
+        </select>
+        <button class="px-4 rounded-xl bg-white/10 border border-white/20">Filtro</button>
+      </form>
+    </div>
+    <div class="mt-6 grid gap-3">
+      {% for t in tasks %}
+      <div class="glass rounded-2xl p-4 flex items-start gap-4">
+        <form method="post" action="/tasks/{{ t.id }}/toggle">
+          <button class="mt-1 w-5 h-5 rounded border border-white/40 flex items-center justify-center">{% if t.status.value == 'Done' %}✓{% endif %}</button>
+        </form>
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <h3 class="font-bold text-lg">{{ t.title }}</h3>
+            {% if t.priority.value == 'High' %}<span class="tag" style="border:1px solid rgba(248,113,113,.4);color:#fecaca">High</span>
+            {% elif t.priority.value == 'Low' %}<span class="tag" style="border:1px solid rgba(16,185,129,.4);color:#bbf7d0">Low</span>
+            {% else %}<span class="tag" style="border:1px solid rgba(56,189,248,.4);color:#bae6fd">Normal</span>{% endif %}
+            <span class="tag" style="border:1px solid rgba(167,139,250,.3);color:#ddd6fe">{{ t.status.value }}</span>
+            {% if t.due_date %}<span class="tag" style="border:1px solid rgba(253,224,71,.3);color:#fef08a">Afati: {{ t.due_date }}</span>{% endif %}
+            {% for tag in (t.tags or '').split(',') if tag.strip() %}<span class="tag" style="border:1px solid rgba(255,255,255,.2);color:#e2e8f0">#{{ tag.strip() }}</span>{% endfor %}
+          </div>
+          {% if t.description %}<p class="text-slate-300 mt-1">{{ t.description }}</p>{% endif %}
+        </div>
+        <details class="ml-2"><summary class="cursor-pointer text-xs text-slate-300">Edito</summary>
+          <form method="post" action="/tasks/{{ t.id }}/update" class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2">
+            <input name="title" value="{{ t.title }}" class="rounded-lg bg-white/10 border border-white/20 px-2 py-1">
+            <select name="priority" class="rounded-lg bg-white/10 border border-white/20 px-2 py-1">{% for p in ['Low','Normal','High'] %}<option value="{{ p }}" {% if t.priority.value==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+            <select name="status" class="rounded-lg bg-white/10 border border-white/20 px-2 py-1">{% for s in ['To Do','In Progress','Done'] %}<option value="{{ s }}" {% if t.status.value==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+            <input type="date" name="due_date" value="{{ t.due_date }}" class="rounded-lg bg-white/10 border border-white/20 px-2 py-1">
+            <input name="tags" value="{{ t.tags }}" class="rounded-lg bg-white/10 border border-white/20 px-2 py-1 md:col-span-2">
+            <textarea name="description" rows="3" class="rounded-lg bg-white/10 border border-white/20 px-2 py-1 md:col-span-2">{{ t.description }}</textarea>
+            <div class="flex gap-2 md:col-span-2"><button class="px-3 py-1 rounded-lg bg-sky-500 text-slate-900 font-bold">Ruaj</button></div>
+          </form>
+          <form method="post" action="/tasks/{{ t.id }}/delete" class="mt-2"><button class="text-xs text-red-300 hover:text-red-200">Fshi</button></form>
+        </details>
+      </div>
+      {% else %}<div class="p-6 text-slate-300">S'ka detyra. Shto të parën në formularin djathtas.</div>{% endfor %}
+    </div>
+  </div>
+  <aside class="glass rounded-2xl p-6">
+    <h2 class="text-xl font-extrabold mb-4">Shto detyrë</h2>
+    <form method="post" action="/tasks/new" class="grid grid-cols-1 gap-3">
+      <input name="title" placeholder="Titulli" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2" required>
+      <textarea name="description" rows="3" placeholder="Përshkrim" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2"></textarea>
+      <input type="date" name="due_date" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2">
+      <select name="priority" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2"><option>Normal</option><option>High</option><option>Low</option></select>
+      <input name="tags" placeholder="tag1, tag2" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2">
+      <button class="py-2 rounded-xl bg-gradient-to-r from-fuchsia-400 to-pink-500 text-slate-900 font-extrabold">Shto</button>
+      <p class="text-xs text-slate-400">Shënim: Detyrat që shtoni janë të dukshme vetëm për llogarinë tuaj.</p>
+    </form>
+  </aside>
+</section>
+{% endblock %}

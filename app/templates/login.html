@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex justify-center"><div class="glass rounded-2xl p-8 w-full max-w-md shadow-2xl">
+<h1 class="text-2xl font-extrabold mb-6">Hyrje në Taskly</h1>
+{% if error %}<div class="mb-4 text-sm text-red-300">{{ error }}</div>{% endif %}
+<form method="post" action="/login" class="space-y-4">
+  <div><label class="block text-sm mb-1">Username</label><input name="username" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2" required></div>
+  <div><label class="block text-sm mb-1">Fjalëkalimi</label><input type="password" name="password" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2" required></div>
+  <button class="w-full py-2 rounded-xl bg-gradient-to-r from-teal-400 to-sky-500 text-slate-900 font-bold">Hyr</button>
+  <p class="text-xs text-slate-400">Admini krijon përdorues të rinj nga paneli.</p>
+</form></div></div>
+{% endblock %}

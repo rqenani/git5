@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <section class="lg:col-span-2 glass rounded-2xl p-6">
+    <h2 class="text-xl font-extrabold mb-4">Përdoruesit</h2>
+    {% if error %}<div class="mb-4 text-sm text-red-300">{{ error }}</div>{% endif %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="text-slate-300"><tr><th class="text-left py-2 pr-4">Username</th><th class="text-left py-2 pr-4">Admin</th><th class="text-left py-2 pr-4">Krijuar</th><th class="text-left py-2 pr-4">Veprime</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr class="border-t border-white/10">
+            <td class="py-2 pr-4 font-semibold">{{ u.username }}</td>
+            <td class="py-2 pr-4">{{ 'Po' if u.is_admin else 'Jo' }}</td>
+            <td class="py-2 pr-4">{{ u.created_at }}</td>
+            <td class="py-2 pr-4">
+              <details>
+                <summary class="cursor-pointer text-sky-300">Ndrysho</summary>
+                <div class="mt-2 flex items-center gap-2">
+                  <form method="post" action="/admin/users/{{ u.id }}/reset" class="flex items-center gap-2">
+                    <input name="new_password" placeholder="Fjalëkalim i ri" class="rounded-lg bg-white/10 border border-white/20 px-2 py-1">
+                    <button class="px-3 py-1 rounded-lg bg-sky-500 text-slate-900 font-bold">Rivendos</button>
+                  </form>
+                  <form method="post" action="/admin/users/{{ u.id }}/delete" onsubmit="return confirm('Fshi këtë përdorues?');">
+                    <button class="px-3 py-1 rounded-lg bg-red-500 text-slate-900 font-bold">Fshi</button>
+                  </form>
+                </div>
+              </details>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <aside class="glass rounded-2xl p-6">
+    <h2 class="text-xl font-extrabold mb-4">Shto përdorues</h2>
+    <form method="post" action="/admin/users/new" class="grid grid-cols-1 gap-3">
+      <input name="username" placeholder="Username" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2" required>
+      <input type="password" name="password" placeholder="Fjalëkalimi" class="rounded-xl bg-white/10 border border-white/20 px-3 py-2" required>
+      <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="is_admin" class="rounded border-white/30"> Admin</label>
+      <button class="py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-500 text-slate-900 font-extrabold">Shto</button>
+      <p class="text-xs text-slate-400">Vetëm adminët e shohin këtë faqe.</p>
+    </form>
+  </aside>
+</div>
+{% endblock %}
